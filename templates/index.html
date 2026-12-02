@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerPath AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark">CP</div>
+      <div>
+        <p class="eyebrow">AI-POWERED EDUCATION & CAREER GUIDANCE</p>
+        <h1>CareerPath AI</h1>
+        <p class="subtitle">Discover your interests. Explore opportunities. Build your future.</p>
+      </div>
+      <div class="language">
+        <label for="language">Language</label>
+        <select id="language">
+          <option>English</option>
+          <option>Kannada</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <h2>Explore</h2>
+        <div class="side-item"><strong>Course Finder</strong><span>Degree and course options</span></div>
+        <div class="side-item"><strong>Career Roadmaps</strong><span>Step-by-step learning plans</span></div>
+        <div class="side-item"><strong>Skills & Certifications</strong><span>Build job-ready skills</span></div>
+        <div class="side-item"><strong>Interview Preparation</strong><span>Practice with confidence</span></div>
+        <hr>
+        <h3>Who can use it?</h3>
+        <p>10th, 2nd PUC, undergraduate, postgraduate students and graduates.</p>
+        <p class="status"><span></span> Local AI via Ollama</p>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="chat-heading">
+          <div><h2>Your AI Career Assistant</h2><p>Ask a question by typing or using your microphone.</p></div>
+          <button id="clear" class="secondary">Clear chat</button>
+        </div>
+        <div id="chat" class="chat-window" aria-live="polite">
+          <div class="bubble assistant">
+            <strong>CareerPath AI</strong>
+            <p>Hello! I can help you explore courses, career options, skills and learning roadmaps. What would you like to know?</p>
+          </div>
+        </div>
+        <div class="composer">
+          <textarea id="message" rows="2" placeholder="Type your career question here..."></textarea>
+          <button id="send" class="primary">Send</button>
+        </div>
+        <div class="voice-row">
+          <button id="mic" class="voice">🎤 Start voice input</button>
+          <button id="speak" class="secondary" disabled>🔊 Listen to latest answer</button>
+          <span id="voice-status" role="status"></span>
+        </div>
+        <audio id="audio" controls hidden></audio>
+        <div class="suggestions">
+          <span>Try asking:</span>
+          <button class="suggestion">What courses can I choose after 2nd PUC science?</button>
+          <button class="suggestion">How can I become an AI engineer?</button>
+          <button class="suggestion">Compare BCA and B.E. Computer Science.</button>
+          <button class="suggestion">Create a beginner roadmap for data science.</button>
+        </div>
+      </section>
+    </section>
+    <footer>CareerPath AI · AI-generated guidance is informational. Verify admission requirements with official sources.</footer>
+  </main>
+  <script>
+    const chat = document.getElementById('chat');
+    const message = document.getElementById('message');
+    const language = document.getElementById('language');
+    const send = document.getElementById('send');
+    const speak = document.getElementById('speak');
+    const audio = document.getElementById('audio');
+    const status = document.getElementById('voice-status');
+    let history = [];
+    let latestAnswer = '';
+
+    function addBubble(role, text) {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + role;
+      const title = document.createElement('strong');
+      title.textContent = role === 'user' ? 'You' : 'CareerPath AI';
+      const body = document.createElement('p');
+      body.textContent = text;
+      bubble.append(title, body);
+      chat.appendChild(bubble);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      text = (text || '').trim();
+      if (!text) return;
+      addBubble('user', text);
+      message.value = '';
+      send.disabled = true;
+      status.textContent = 'Thinking…';
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: text, history, language: language.value})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Request failed');
+        latestAnswer = data.answer;
+        history.push({role: 'user', content: text}, {role: 'assistant', content: latestAnswer});
+        history = history.slice(-40);
+        addBubble('assistant', latestAnswer);
+        speak.disabled = false;
+        status.textContent = '';
+      } catch (error) {
+        addBubble('assistant', 'Sorry, I could not complete that request. ' + error.message);
+        status.textContent = 'Check that Ollama is running.';
+      } finally {
+        send.disabled = false;
+        message.focus();
+      }
+    }
+
+    send.addEventListener('click', () => sendMessage(message.value));
+    message.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage(message.value);
+      }
+    });
+    document.getElementById('clear').addEventListener('click', () => {
+      history = [];
+      latestAnswer = '';
+      chat.innerHTML = '';
+      addBubble('assistant', 'Chat cleared. What career question can I help you with?');
+      speak.disabled = true;
+      audio.hidden = true;
+    });
+    document.querySelectorAll('.suggestion').forEach(button => {
+      button.addEventListener('click', () => sendMessage(button.textContent));
+    });
+
+    document.getElementById('mic').addEventListener('click', () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        status.textContent = 'Voice input is not supported in this browser. Try Chrome or Edge.';
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = language.value === 'Kannada' ? 'kn-IN' : 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      status.textContent = 'Listening…';
+      recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        message.value = transcript;
+        status.textContent = 'Voice captured. Sending…';
+        sendMessage(transcript);
+      };
+      recognition.onerror = event => status.textContent = 'Voice input error: ' + event.error;
+      recognition.onend = () => { if (status.textContent === 'Listening…') status.textContent = ''; };
+      recognition.start();
+    });
+
+    speak.addEventListener('click', async () => {
+      if (!latestAnswer) return;
+      speak.disabled = true;
+      status.textContent = 'Creating audio…';
+      try {
+        const response = await fetch('/speak', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text: latestAnswer, language: language.value})
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Audio generation failed');
+        }
+        const blob = await response.blob();
+        audio.src = URL.createObjectURL(blob);
+        audio.hidden = false;
+        await audio.play();
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = 'Voice output error: ' + error.message;
+      } finally {
+        speak.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
