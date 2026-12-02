@@ -1,193 +1,972 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CareerPath AI</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPath AI</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <main class="shell">
-    <header class="hero">
-      <div class="brand-mark">CP</div>
-      <div>
-        <p class="eyebrow">AI-POWERED EDUCATION & CAREER GUIDANCE</p>
-        <h1>CareerPath AI</h1>
-        <p class="subtitle">Discover your interests. Explore opportunities. Build your future.</p>
-      </div>
-      <div class="language">
-        <label for="language">Language</label>
-        <select id="language">
-          <option>English</option>
-          <option>Kannada</option>
-        </select>
-      </div>
-    </header>
 
-    <section class="layout">
-      <aside class="sidebar">
-        <h2>Explore</h2>
-        <div class="side-item"><strong>Course Finder</strong><span>Degree and course options</span></div>
-        <div class="side-item"><strong>Career Roadmaps</strong><span>Step-by-step learning plans</span></div>
-        <div class="side-item"><strong>Skills & Certifications</strong><span>Build job-ready skills</span></div>
-        <div class="side-item"><strong>Interview Preparation</strong><span>Practice with confidence</span></div>
-        <hr>
-        <h3>Who can use it?</h3>
-        <p>10th, 2nd PUC, undergraduate, postgraduate students and graduates.</p>
-        <p class="status"><span></span> Local AI via Ollama</p>
-      </aside>
+<div class="app">
 
-      <section class="chat-panel">
-        <div class="chat-heading">
-          <div><h2>Your AI Career Assistant</h2><p>Ask a question by typing or using your microphone.</p></div>
-          <button id="clear" class="secondary">Clear chat</button>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CareerPath AI</h2>
+                <small>Your future starts here</small>
+            </div>
         </div>
-        <div id="chat" class="chat-window" aria-live="polite">
-          <div class="bubble assistant">
-            <strong>CareerPath AI</strong>
-            <p>Hello! I can help you explore courses, career options, skills and learning roadmaps. What would you like to know?</p>
-          </div>
-        </div>
-        <div class="composer">
-          <textarea id="message" rows="2" placeholder="Type your career question here..."></textarea>
-          <button id="send" class="primary">Send</button>
-        </div>
-        <div class="voice-row">
-          <button id="mic" class="voice">🎤 Start voice input</button>
-          <button id="speak" class="secondary" disabled>🔊 Listen to latest answer</button>
-          <span id="voice-status" role="status"></span>
-        </div>
-        <audio id="audio" controls hidden></audio>
-        <div class="suggestions">
-          <span>Try asking:</span>
-          <button class="suggestion">What courses can I choose after 2nd PUC science?</button>
-          <button class="suggestion">How can I become an AI engineer?</button>
-          <button class="suggestion">Compare BCA and B.E. Computer Science.</button>
-          <button class="suggestion">Create a beginner roadmap for data science.</button>
-        </div>
-      </section>
-    </section>
-    <footer>CareerPath AI · AI-generated guidance is informational. Verify admission requirements with official sources.</footer>
-  </main>
-  <script>
-    const chat = document.getElementById('chat');
-    const message = document.getElementById('message');
-    const language = document.getElementById('language');
-    const send = document.getElementById('send');
-    const speak = document.getElementById('speak');
-    const audio = document.getElementById('audio');
-    const status = document.getElementById('voice-status');
-    let history = [];
-    let latestAnswer = '';
 
-    function addBubble(role, text) {
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble ' + role;
-      const title = document.createElement('strong');
-      title.textContent = role === 'user' ? 'You' : 'CareerPath AI';
-      const body = document.createElement('p');
-      body.textContent = text;
-      bubble.append(title, body);
-      chat.appendChild(bubble);
-      chat.scrollTop = chat.scrollHeight;
+        <button class="new-chat" onclick="newChat()">+ New Chat</button>
+
+        <button class="courses-nav" onclick="showCourses()">
+            📚 Courses & Learning
+        </button>
+
+        <div class="side-heading">RECENT CHATS</div>
+        <div id="chatHistory" class="chat-history"></div>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            <span>Local AI Connected</span>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h3>CareerPath AI Assistant</h3>
+                <small>AI-powered educational guidance</small>
+            </div>
+
+            <select id="language" onchange="changeLanguage()">
+                <option value="English">English</option>
+                <option value="Kannada">ಕನ್ನಡ</option>
+            </select>
+        </header>
+
+        <!-- CHAT VIEW -->
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+                <div class="welcome-icon">✦</div>
+
+                <h1 id="welcomeTitle">Discover Your Future</h1>
+
+                <p id="welcomeText">
+                    Ask me about education, courses, careers and skills.
+                </p>
+
+                <div class="suggestions">
+                    <button onclick="useSuggestion('Which degree should I choose after 2nd PUC?')">
+                        🎓 Degree options after 2nd PUC
+                    </button>
+
+                    <button onclick="useSuggestion('Explain career opportunities in Artificial Intelligence.')">
+                        🤖 AI career opportunities
+                    </button>
+
+                    <button onclick="useSuggestion('Give me a roadmap to become a software developer.')">
+                        💻 Software developer roadmap
+                    </button>
+
+                    <button onclick="useSuggestion('What skills should a computer science student learn?')">
+                        🚀 Skills for CSE students
+                    </button>
+
+                    <button onclick="useSuggestion('Recommend free Python courses with links.')">
+                        🐍 Learn Python
+                    </button>
+
+                    <button onclick="useSuggestion('How can I start learning cybersecurity?')">
+                        🔐 Learn Cybersecurity
+                    </button>
+                </div>
+            </div>
+
+            <div id="messages" class="messages"></div>
+
+            <div id="loading" class="loading hidden">
+                <span></span><span></span><span></span>
+                <small>CareerPath AI is thinking...</small>
+            </div>
+        </section>
+
+        <!-- COURSE LIBRARY VIEW -->
+        <section id="courseLibrary" class="course-library hidden">
+
+            <div class="course-heading">
+                <div>
+                    <span class="course-kicker">LEARN • PRACTICE • GROW</span>
+                    <h1>Courses & Learning Resources</h1>
+                    <p>Explore learning platforms and build your skills.</p>
+                </div>
+
+                <button class="close-courses" onclick="hideCourses()">
+                    ✕ Back to Chat
+                </button>
+            </div>
+
+            <div class="course-filter">
+                <label for="courseCategory">Choose a subject:</label>
+                <select id="courseCategory" onchange="renderCourseLibrary()">
+                    <option value="All">All Subjects</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="AI & Machine Learning">AI & Machine Learning</option>
+                    <option value="Data Science">Data Science</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="Computer Science">Computer Science</option>
+                </select>
+            </div>
+
+            <div id="courseGrid" class="course-grid"></div>
+
+            <p class="course-disclaimer">
+                Course access, availability, fees and certificates depend on
+                the provider. Check the official platform before enrolling.
+            </p>
+
+        </section>
+
+        <!-- INPUT -->
+        <footer class="composer-area" id="composerArea">
+            <div class="composer">
+
+                <textarea
+                    id="messageInput"
+                    placeholder="Ask your career question..."
+                    rows="1"
+                    onkeydown="handleEnter(event)"
+                ></textarea>
+
+                <button
+                    class="tool-button"
+                    onclick="startVoiceInput()"
+                    title="Voice input">🎙</button>
+
+                <button
+                    id="sendButton"
+                    class="send-button"
+                    onclick="sendMessage()">➤</button>
+            </div>
+
+            <p class="footer-note">
+                CareerPath AI provides educational guidance.
+                Verify important admission details with official sources.
+            </p>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+
+// ----------------------------------
+// COURSE DATABASE
+// ----------------------------------
+
+const courses = [
+
+    {
+        title: "Python Programming",
+        category: "Programming",
+        provider: "Harvard University - CS50",
+        description: "Learn Python programming from the basics.",
+        url: "https://cs50.harvard.edu/python/",
+        keywords: ["python", "programming", "coding"]
+    },
+
+    {
+        title: "Python Essentials",
+        category: "Programming",
+        provider: "Cisco Networking Academy",
+        description: "Build programming fundamentals with Python.",
+        url: "https://www.netacad.com/",
+        keywords: ["python", "programming", "coding"]
+    },
+
+    {
+        title: "Java Programming",
+        category: "Programming",
+        provider: "NPTEL",
+        description: "Explore programming courses including Java.",
+        url: "https://nptel.ac.in/",
+        keywords: ["java", "programming"]
+    },
+
+    {
+        title: "Responsive Web Design",
+        category: "Web Development",
+        provider: "freeCodeCamp",
+        description: "Learn HTML and CSS through practical exercises.",
+        url: "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
+        keywords: ["web development", "html", "css", "website"]
+    },
+
+    {
+        title: "JavaScript Algorithms",
+        category: "Web Development",
+        provider: "freeCodeCamp",
+        description: "Learn JavaScript and programming fundamentals.",
+        url: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
+        keywords: ["javascript", "web development", "frontend"]
+    },
+
+    {
+        title: "Web Programming",
+        category: "Web Development",
+        provider: "Harvard University - CS50",
+        description: "Explore Python, JavaScript, SQL and web applications.",
+        url: "https://cs50.harvard.edu/web/",
+        keywords: ["web development", "full stack", "react"]
+    },
+
+    {
+        title: "Introduction to Artificial Intelligence",
+        category: "AI & Machine Learning",
+        provider: "Skill India Digital Hub",
+        description: "Explore AI and machine learning learning resources.",
+        url: "https://www.skillindiadigital.gov.in/free-online-courses/",
+        keywords: ["ai", "artificial intelligence", "machine learning"]
+    },
+
+    {
+        title: "AI and Machine Learning",
+        category: "AI & Machine Learning",
+        provider: "Harvard University",
+        description: "Explore AI concepts and machine learning with Python.",
+        url: "https://pll.harvard.edu/catalog/702/all",
+        keywords: ["ai", "artificial intelligence", "machine learning", "deep learning"]
+    },
+
+    {
+        title: "Machine Learning Resources",
+        category: "AI & Machine Learning",
+        provider: "NPTEL",
+        description: "Explore courses from IITs and IISc.",
+        url: "https://nptel.ac.in/",
+        keywords: ["machine learning", "ai", "artificial intelligence"]
+    },
+
+    {
+        title: "Data Science Learning",
+        category: "Data Science",
+        provider: "Kaggle Learn",
+        description: "Practice Python, data analysis and machine learning.",
+        url: "https://www.kaggle.com/learn",
+        keywords: ["data science", "data analysis", "pandas", "sql"]
+    },
+
+    {
+        title: "Data Science with Python",
+        category: "Data Science",
+        provider: "Harvard University",
+        description: "Explore data science and Python learning resources.",
+        url: "https://pll.harvard.edu/catalog/702/all",
+        keywords: ["data science", "python", "data analysis"]
+    },
+
+    {
+        title: "Introduction to Cybersecurity",
+        category: "Cybersecurity",
+        provider: "Cisco Networking Academy",
+        description: "Understand cybersecurity and online safety concepts.",
+        url: "https://www.netacad.com/",
+        keywords: ["cybersecurity", "security", "network security"]
+    },
+
+    {
+        title: "Cybersecurity",
+        category: "Cybersecurity",
+        provider: "Harvard University",
+        description: "Learn cybersecurity fundamentals.",
+        url: "https://pll.harvard.edu/catalog/702/all",
+        keywords: ["cybersecurity", "security"]
+    },
+
+    {
+        title: "Introduction to Computer Science",
+        category: "Computer Science",
+        provider: "Harvard University - CS50",
+        description: "Understand programming and computer science fundamentals.",
+        url: "https://cs50.harvard.edu/x/",
+        keywords: ["computer science", "cse", "computer"]
+    },
+
+    {
+        title: "Engineering and Technology Courses",
+        category: "Computer Science",
+        provider: "SWAYAM",
+        description: "Explore courses from Indian institutions.",
+        url: "https://swayam.gov.in/",
+        keywords: ["engineering", "technology", "computer science"]
+    },
+
+    {
+        title: "Technology Learning Paths",
+        category: "Computer Science",
+        provider: "Microsoft Learn",
+        description: "Explore development, cloud, data and AI learning paths.",
+        url: "https://learn.microsoft.com/training/",
+        keywords: ["technology", "cloud", "development", "computer"]
     }
 
-    async function sendMessage(text) {
-      text = (text || '').trim();
-      if (!text) return;
-      addBubble('user', text);
-      message.value = '';
-      send.disabled = true;
-      status.textContent = 'Thinking…';
-      try {
-        const response = await fetch('/chat', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({message: text, history, language: language.value})
+];
+
+
+// ----------------------------------
+// APP VARIABLES
+// ----------------------------------
+
+let history = [];
+let isLoading = false;
+let currentAudio = null;
+let audioObjectUrl = null;
+let speechRequest = null;
+let recognition = null;
+let chats = [];
+let activeChatId = null;
+
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+const loading = document.getElementById("loading");
+const sendButton = document.getElementById("sendButton");
+const welcome = document.getElementById("welcome");
+
+
+// ----------------------------------
+// COURSE LIBRARY
+// ----------------------------------
+
+function showCourses() {
+
+    stopAudio();
+
+    document.getElementById("chatArea").classList.add("hidden");
+    document.getElementById("composerArea").classList.add("hidden");
+    document.getElementById("courseLibrary").classList.remove("hidden");
+
+    renderCourseLibrary();
+}
+
+function hideCourses() {
+
+    document.getElementById("courseLibrary").classList.add("hidden");
+    document.getElementById("chatArea").classList.remove("hidden");
+    document.getElementById("composerArea").classList.remove("hidden");
+
+}
+
+function renderCourseLibrary() {
+
+    const category = document.getElementById("courseCategory").value;
+    const grid = document.getElementById("courseGrid");
+
+    grid.innerHTML = "";
+
+    const filtered = category === "All"
+        ? courses
+        : courses.filter(course => course.category === category);
+
+    filtered.forEach(course => {
+
+        const card = document.createElement("article");
+        card.className = "course-card";
+
+        const categoryText = document.createElement("span");
+        categoryText.className = "course-category";
+        categoryText.textContent = course.category;
+
+        const title = document.createElement("h3");
+        title.textContent = course.title;
+
+        const provider = document.createElement("p");
+        provider.className = "course-provider";
+        provider.textContent = course.provider;
+
+        const description = document.createElement("p");
+        description.className = "course-description";
+        description.textContent = course.description;
+
+        const link = document.createElement("a");
+        link.className = "course-link";
+        link.href = course.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open Learning Resource ↗";
+
+        card.appendChild(categoryText);
+        card.appendChild(title);
+        card.appendChild(provider);
+        card.appendChild(description);
+        card.appendChild(link);
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+// ----------------------------------
+// AUTOMATIC COURSE RECOMMENDATIONS
+// ----------------------------------
+
+function getRelevantCourses(query) {
+
+    const text = query.toLowerCase();
+
+    let matches = courses.filter(course =>
+        course.keywords.some(keyword => text.includes(keyword))
+    );
+
+    // Remove duplicate course entries and limit recommendations.
+    return matches.slice(0, 3);
+}
+
+
+function addCourseRecommendations(bubble, query) {
+
+    const matches = getRelevantCourses(query);
+
+    if (!matches.length) return;
+
+    const section = document.createElement("div");
+    section.className = "recommended-courses";
+
+    const heading = document.createElement("h4");
+    heading.textContent =
+        getLanguage() === "Kannada"
+        ? "📚 ನಿಮಗಾಗಿ ಕಲಿಕಾ ಸಂಪನ್ಮೂಲಗಳು"
+        : "📚 Recommended Learning Resources";
+
+    section.appendChild(heading);
+
+    matches.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "mini-course";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("strong");
+        name.textContent = course.title;
+
+        const provider = document.createElement("small");
+        provider.textContent = course.provider;
+
+        info.appendChild(name);
+        info.appendChild(provider);
+
+        const link = document.createElement("a");
+        link.href = course.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open ↗";
+
+        card.appendChild(info);
+        card.appendChild(link);
+
+        section.appendChild(card);
+
+    });
+
+    bubble.appendChild(section);
+
+}
+
+
+// ----------------------------------
+// LANGUAGE
+// ----------------------------------
+
+function getLanguage() {
+    return document.getElementById("language").value;
+}
+
+function changeLanguage() {
+
+    const kannada = getLanguage() === "Kannada";
+
+    document.getElementById("welcomeTitle").textContent =
+        kannada ? "ನಿಮ್ಮ ಭವಿಷ್ಯವನ್ನು ಕಂಡುಕೊಳ್ಳಿ" : "Discover Your Future";
+
+    document.getElementById("welcomeText").textContent =
+        kannada
+        ? "ಶಿಕ್ಷಣ, ಕೋರ್ಸ್‌ಗಳು ಮತ್ತು ವೃತ್ತಿಜೀವನದ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ."
+        : "Ask me about education, courses, careers and skills.";
+
+    input.placeholder =
+        kannada ? "ನಿಮ್ಮ ವೃತ್ತಿ ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಿ..." : "Ask your career question...";
+
+}
+
+
+// ----------------------------------
+// ADD MESSAGE
+// ----------------------------------
+
+function addMessage(role, content, relatedQuery = "") {
+
+    welcome.style.display = "none";
+
+    const row = document.createElement("div");
+    row.className = "message-row " + role;
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === "user" ? "You" : "✦";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = role === "user" ? "You" : "CareerPath AI";
+
+    const text = document.createElement("div");
+    text.className = "message-text";
+    text.textContent = content;
+
+    bubble.appendChild(label);
+    bubble.appendChild(text);
+
+    if (role === "assistant") {
+
+        addCourseRecommendations(
+            bubble,
+            relatedQuery + " " + content
+        );
+
+        const audioControls = document.createElement("div");
+        audioControls.className = "audio-controls";
+
+        const speakButton = document.createElement("button");
+        speakButton.className = "speak-button";
+        speakButton.textContent = "🔊 Listen";
+        speakButton.onclick = () => speakText(content);
+
+        const stopButton = document.createElement("button");
+        stopButton.className = "stop-button";
+        stopButton.textContent = "⏹ Stop";
+        stopButton.onclick = stopAudio;
+
+        audioControls.appendChild(speakButton);
+        audioControls.appendChild(stopButton);
+
+        bubble.appendChild(audioControls);
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+
+    messages.appendChild(row);
+
+    scrollToBottom();
+}
+
+
+// ----------------------------------
+// SCROLL
+// ----------------------------------
+
+function scrollToBottom() {
+
+    const chatArea = document.getElementById("chatArea");
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+}
+
+
+// ----------------------------------
+// LOADING
+// ----------------------------------
+
+function setLoading(value) {
+
+    isLoading = value;
+
+    loading.classList.toggle("hidden", !value);
+    sendButton.disabled = value;
+    sendButton.textContent = value ? "…" : "➤";
+
+}
+
+
+// ----------------------------------
+// SEND MESSAGE
+// ----------------------------------
+
+async function sendMessage() {
+
+    const message = input.value.trim();
+
+    if (!message || isLoading) return;
+
+    input.value = "";
+    input.style.height = "auto";
+
+    addMessage("user", message);
+
+    setLoading(true);
+
+    try {
+
+        const response = await fetch("/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                message: message,
+                history: history.slice(-6),
+                language: getLanguage()
+
+            })
+
         });
+
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Request failed');
-        latestAnswer = data.answer;
-        history.push({role: 'user', content: text}, {role: 'assistant', content: latestAnswer});
-        history = history.slice(-40);
-        addBubble('assistant', latestAnswer);
-        speak.disabled = false;
-        status.textContent = '';
-      } catch (error) {
-        addBubble('assistant', 'Sorry, I could not complete that request. ' + error.message);
-        status.textContent = 'Check that Ollama is running.';
-      } finally {
-        send.disabled = false;
-        message.focus();
-      }
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to get a response.");
+        }
+
+        const answer = data.answer || "No response received.";
+
+        addMessage("assistant", answer, message);
+
+        history.push(
+            { role: "user", content: message },
+            { role: "assistant", content: answer }
+        );
+
+        saveCurrentChat();
+
     }
 
-    send.addEventListener('click', () => sendMessage(message.value));
-    message.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.shiftKey) {
+    catch (error) {
+
+        addMessage(
+            "assistant",
+            "Sorry, something went wrong: " + error.message
+        );
+
+    }
+
+    finally {
+
+        setLoading(false);
+        input.focus();
+
+    }
+
+}
+
+
+// ----------------------------------
+// ENTER KEY
+// ----------------------------------
+
+function handleEnter(event) {
+
+    if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
-        sendMessage(message.value);
-      }
-    });
-    document.getElementById('clear').addEventListener('click', () => {
-      history = [];
-      latestAnswer = '';
-      chat.innerHTML = '';
-      addBubble('assistant', 'Chat cleared. What career question can I help you with?');
-      speak.disabled = true;
-      audio.hidden = true;
-    });
-    document.querySelectorAll('.suggestion').forEach(button => {
-      button.addEventListener('click', () => sendMessage(button.textContent));
+        sendMessage();
+    }
+
+}
+
+input.addEventListener("input", () => {
+
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 120) + "px";
+
+});
+
+function useSuggestion(text) {
+
+    input.value = text;
+    sendMessage();
+
+}
+
+
+// ----------------------------------
+// NEW CHAT
+// ----------------------------------
+
+function newChat() {
+
+    if (history.length) saveCurrentChat();
+
+    stopAudio();
+
+    history = [];
+    activeChatId = null;
+
+    messages.innerHTML = "";
+    welcome.style.display = "flex";
+
+    hideCourses();
+
+    input.focus();
+
+}
+
+
+// ----------------------------------
+// SAVE CHAT
+// ----------------------------------
+
+function saveCurrentChat() {
+
+    if (!history.length) return;
+
+    const title =
+        history.find(item => item.role === "user")?.content
+        || "New conversation";
+
+    const chat = {
+        id: activeChatId || Date.now(),
+        title: title.slice(0, 35),
+        history: [...history],
+        language: getLanguage()
+    };
+
+    activeChatId = chat.id;
+
+    const index = chats.findIndex(item => item.id === chat.id);
+
+    if (index >= 0) {
+        chats[index] = chat;
+    } else {
+        chats.unshift(chat);
+    }
+
+    try {
+        localStorage.setItem("careerpath_chats", JSON.stringify(chats));
+    } catch (error) {
+        console.warn("Could not save chat history.", error);
+    }
+
+    renderChatHistory();
+
+}
+
+
+// ----------------------------------
+// CHAT HISTORY
+// ----------------------------------
+
+function renderChatHistory() {
+
+    const container = document.getElementById("chatHistory");
+    container.innerHTML = "";
+
+    chats.forEach(chat => {
+
+        const button = document.createElement("button");
+        button.className = "history-item";
+        button.textContent = "💬 " + chat.title;
+        button.onclick = () => openChat(chat.id);
+
+        container.appendChild(button);
+
     });
 
-    document.getElementById('mic').addEventListener('click', () => {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        status.textContent = 'Voice input is not supported in this browser. Try Chrome or Edge.';
-        return;
-      }
-      const recognition = new SpeechRecognition();
-      recognition.lang = language.value === 'Kannada' ? 'kn-IN' : 'en-IN';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      status.textContent = 'Listening…';
-      recognition.onresult = event => {
-        const transcript = event.results[0][0].transcript;
-        message.value = transcript;
-        status.textContent = 'Voice captured. Sending…';
-        sendMessage(transcript);
-      };
-      recognition.onerror = event => status.textContent = 'Voice input error: ' + event.error;
-      recognition.onend = () => { if (status.textContent === 'Listening…') status.textContent = ''; };
-      recognition.start();
-    });
+}
 
-    speak.addEventListener('click', async () => {
-      if (!latestAnswer) return;
-      speak.disabled = true;
-      status.textContent = 'Creating audio…';
-      try {
-        const response = await fetch('/speak', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({text: latestAnswer, language: language.value})
-        });
-        if (!response.ok) {
-          const data = await response.json();
-          throw new Error(data.error || 'Audio generation failed');
+
+function openChat(id) {
+
+    const chat = chats.find(item => item.id === id);
+
+    if (!chat) return;
+
+    stopAudio();
+    hideCourses();
+
+    history = [...chat.history];
+    activeChatId = chat.id;
+
+    document.getElementById("language").value =
+        chat.language || "English";
+
+    changeLanguage();
+
+    messages.innerHTML = "";
+    welcome.style.display = "none";
+
+    let previousUserMessage = "";
+
+    history.forEach(item => {
+
+        if (item.role === "user") {
+            previousUserMessage = item.content;
         }
-        const blob = await response.blob();
-        audio.src = URL.createObjectURL(blob);
-        audio.hidden = false;
-        await audio.play();
-        status.textContent = '';
-      } catch (error) {
-        status.textContent = 'Voice output error: ' + error.message;
-      } finally {
-        speak.disabled = false;
-      }
+
+        addMessage(
+            item.role,
+            item.content,
+            item.role === "assistant" ? previousUserMessage : ""
+        );
+
     });
-  </script>
+
+}
+
+
+// ----------------------------------
+// AUDIO
+// ----------------------------------
+
+async function speakText(text) {
+
+    stopAudio();
+
+    speechRequest = new AbortController();
+
+    try {
+
+        const response = await fetch("/speak", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                text: text,
+                language: getLanguage()
+            }),
+
+            signal: speechRequest.signal
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Voice generation failed.");
+        }
+
+        const blob = await response.blob();
+
+        if (!speechRequest) return;
+
+        audioObjectUrl = URL.createObjectURL(blob);
+        currentAudio = new Audio(audioObjectUrl);
+
+        currentAudio.onended = stopAudio;
+        currentAudio.onerror = stopAudio;
+
+        await currentAudio.play();
+
+    }
+
+    catch (error) {
+
+        if (error.name !== "AbortError") {
+            alert(error.message);
+        }
+
+    }
+
+}
+
+
+// ----------------------------------
+// STOP AUDIO
+// ----------------------------------
+
+function stopAudio() {
+
+    if (speechRequest) {
+        speechRequest.abort();
+        speechRequest = null;
+    }
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+    }
+
+    if (audioObjectUrl) {
+        URL.revokeObjectURL(audioObjectUrl);
+        audioObjectUrl = null;
+    }
+
+}
+
+
+// ----------------------------------
+// MICROPHONE
+// ----------------------------------
+
+function startVoiceInput() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice input is not supported. Please use Chrome.");
+        return;
+    }
+
+    if (recognition) recognition.stop();
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang =
+        getLanguage() === "Kannada" ? "kn-IN" : "en-IN";
+
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = event => {
+        input.value = event.results[0][0].transcript;
+        input.focus();
+    };
+
+    recognition.onerror = () => {
+        alert("Voice recognition failed. Please try again.");
+    };
+
+    recognition.start();
+
+}
+
+
+// ----------------------------------
+// INITIALIZE
+// ----------------------------------
+
+try {
+
+    chats = JSON.parse(
+        localStorage.getItem("careerpath_chats") || "[]"
+    );
+
+    renderChatHistory();
+
+} catch (error) {
+    chats = [];
+}
+
+changeLanguage();
+
+</script>
+
 </body>
 </html>
